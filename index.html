@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BLESSED - Painel Admin</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif}
+body{background:#0a0a2a;color:#e0e0e0;min-height:100vh;padding:20px;overflow-x:hidden}
+.rain-bg{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:-1;background:linear-gradient(135deg,#0a0a2a 0%,#11113a 50%,#0d0d2a 100%);overflow:hidden}
+@keyframes rainFall{0%{transform:translateY(-160px);opacity:0}8%{opacity:1}88%{opacity:0.55}100%{transform:translateY(calc(100vh + 160px));opacity:0}}
+.drop{position:absolute;border-radius:0 0 3px 3px;top:0;animation:rainFall linear infinite}
+@keyframes shimmer{0%{background-position:-200% center}100%{background-position:200% center}}
+
+.header{text-align:center;padding:24px 0 20px;border-bottom:1px solid rgba(0,100,255,.15);margin-bottom:24px}
+.header h1{font-size:26px;font-weight:900;letter-spacing:4px;background:linear-gradient(90deg,#1155ff,#3388ff,#55aaff,#3388ff,#1155ff);background-size:200% auto;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:shimmer 3s linear infinite}
+.header p{color:#5588ff;font-size:11px;letter-spacing:2px;margin-top:6px;text-transform:uppercase}
+
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:900px;margin:0 auto}
+@media(max-width:600px){.grid{grid-template-columns:1fr}}
+
+.card{background:rgba(15,15,50,.97);border:1px solid rgba(0,100,255,.18);border-radius:16px;padding:20px}
+.card-title{font-size:13px;font-weight:700;letter-spacing:1px;color:#55aaff;margin-bottom:16px;text-transform:uppercase;display:flex;align-items:center;gap:8px}
+.card-title i{font-size:14px;color:#3388ff}
+
+.duracao-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px}
+.dur-group{display:flex;flex-direction:column;gap:4px}
+.dur-label{font-size:9px;color:#6688cc;letter-spacing:1px;text-transform:uppercase}
+.dur-input{background:rgba(20,20,60,.9);border:1px solid rgba(0,100,255,.2);border-radius:8px;padding:8px;color:#e0e0e0;font-size:13px;font-weight:bold;text-align:center;outline:none;width:100%;transition:.3s}
+.dur-input:focus{border-color:rgba(0,100,255,.5);box-shadow:0 0 8px rgba(0,100,255,.1)}
+.dur-input::placeholder{color:#334466;font-weight:normal}
+
+.dur-row2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
+
+.btn{width:100%;padding:12px;border:none;border-radius:10px;cursor:pointer;font-size:12px;font-weight:900;letter-spacing:1px;text-transform:uppercase;transition:.3s;position:relative;overflow:hidden}
+.btn::before{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.1),transparent);transition:.4s}
+.btn:hover::before{left:100%}
+.btn-gerar{background:linear-gradient(135deg,#1155ff,#3388ff,#55aaff);color:#fff;box-shadow:0 4px 15px rgba(0,0,0,.5)}
+.btn-gerar:hover{background:linear-gradient(135deg,#3388ff,#55aaff,#77ccff);transform:translateY(-1px)}
+.btn-gerar:disabled{opacity:.5;cursor:not-allowed;transform:none}
+
+.key-result{margin-top:14px;display:none}
+.key-box{background:rgba(20,20,60,.9);border:1px solid rgba(0,100,255,.25);border-radius:10px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.key-text{font-size:13px;font-weight:bold;color:#55aaff;letter-spacing:1px;word-break:break-all}
+.copy-btn{background:rgba(0,100,255,.1);border:1px solid rgba(0,100,255,.2);color:#55aaff;padding:6px 10px;border-radius:6px;cursor:pointer;font-size:11px;transition:.3s;white-space:nowrap}
+.copy-btn:hover{background:rgba(0,100,255,.2)}
+.key-info{font-size:10px;color:#6688cc;text-align:center}
+.key-info span{color:#88aaff}
+
+.search-input{width:100%;background:rgba(20,20,60,.9);border:1px solid rgba(0,100,255,.2);border-radius:8px;padding:9px 12px;color:#e0e0e0;font-size:12px;outline:none;margin-bottom:12px;transition:.3s}
+.search-input:focus{border-color:rgba(0,100,255,.4)}
+.search-input::placeholder{color:#445588}
+
+.keys-list{max-height:380px;overflow-y:auto;display:flex;flex-direction:column;gap:6px}
+.keys-list::-webkit-scrollbar{width:3px}
+.keys-list::-webkit-scrollbar-track{background:rgba(0,0,0,.3)}
+.keys-list::-webkit-scrollbar-thumb{background:rgba(0,100,255,.3);border-radius:3px}
+
+.key-item{background:rgba(20,20,60,.8);border:1px solid rgba(0,100,255,.1);border-radius:10px;padding:10px 12px;display:flex;align-items:center;gap:8px;transition:.2s}
+.key-item:hover{border-color:rgba(0,100,255,.25)}
+.key-item.em-uso{border-color:rgba(255,80,80,.2)}
+.key-item.expirada{border-color:rgba(100,100,100,.2);opacity:.5}
+
+.key-item-text{flex:1;font-size:11px;font-weight:bold;color:#bbb;letter-spacing:.5px;word-break:break-all}
+.key-item-status{font-size:9px;font-weight:bold;padding:3px 7px;border-radius:20px;white-space:nowrap;letter-spacing:.5px}
+.status-livre{background:rgba(0,200,80,.1);color:#00c850;border:1px solid rgba(0,200,80,.2)}
+.status-uso{background:rgba(255,80,80,.1);color:#ff5050;border:1px solid rgba(255,80,80,.2)}
+.status-expirada{background:rgba(100,100,100,.1);color:#666;border:1px solid rgba(100,100,100,.2)}
+
+.key-actions{display:flex;gap:4px}
+.act-btn{background:rgba(0,100,255,.07);border:1px solid rgba(0,100,255,.15);color:#88aaff;padding:4px 8px;border-radius:6px;cursor:pointer;font-size:10px;transition:.3s;white-space:nowrap}
+.act-btn:hover{background:rgba(0,100,255,.15);color:#aaccff}
+.act-btn.danger{border-color:rgba(180,30,0,.2);color:#ff6644}
+.act-btn.danger:hover{background:rgba(180,30,0,.1)}
+.act-btn.success{border-color:rgba(0,180,80,.2);color:#44ff88}
+.act-btn.success:hover{background:rgba(0,180,80,.1)}
+
+.key-timer{font-size:9px;color:#6688cc;margin-top:3px;display:flex;align-items:center;gap:4px}
+.key-timer i{font-size:8px}
+.key-timer.urgente{color:#ff8844}
+
+.empty-state{text-align:center;padding:30px;color:#445588;font-size:12px}
+.empty-state i{font-size:28px;margin-bottom:8px;display:block}
+
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:16px}
+.stat{background:rgba(20,20,60,.8);border:1px solid rgba(0,100,255,.1);border-radius:10px;padding:10px;text-align:center}
+.stat-num{font-size:20px;font-weight:900;background:linear-gradient(135deg,#5588ff,#88aaff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.stat-label{font-size:9px;color:#5588ff;letter-spacing:1px;text-transform:uppercase;margin-top:2px}
+
+.toast-admin{position:fixed;bottom:20px;right:20px;background:rgba(15,15,50,.98);border:1px solid rgba(0,100,255,.3);border-radius:10px;padding:10px 16px;font-size:12px;font-weight:bold;color:#55aaff;box-shadow:0 0 20px rgba(0,0,0,.5);opacity:0;transform:translateY(10px);transition:.3s;z-index:999;pointer-events:none}
+.toast-admin.show{opacity:1;transform:translateY(0)}
+
+.loading{display:inline-block;width:12px;height:12px;border:2px solid rgba(0,100,255,.2);border-top-color:#55aaff;border-radius:50%;animation:spin .6s linear infinite;margin-right:6px}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.full-card{grid-column:1/-1}
+</style>
+</head>
+<body>
+
+<div class="rain-bg" id="rainBg"></div>
+<div class="toast-admin" id="toastAdmin"></div>
+
+<div style="max-width:900px;margin:0 auto">
+  <div class="header">
+    <h1>✨ BLESSED — ADMIN</h1>
+    <p>Painel de gerenciamento de keys</p>
+  </div>
+
+  <div class="grid">
+
+    <div class="card">
+      <div class="card-title"><i class="fas fa-key"></i> Gerar Key Única</div>
+
+      <div class="dur-label" style="margin-bottom:8px;font-size:9px;color:#5588ff;letter-spacing:1px">DURAÇÃO DA KEY</div>
+      <div class="duracao-grid">
+        <div class="dur-group">
+          <div class="dur-label">Minutos</div>
+          <input type="number" class="dur-input" id="durMin" min="0" placeholder="0">
+        </div>
+        <div class="dur-group">
+          <div class="dur-label">Horas</div>
+          <input type="number" class="dur-input" id="durHora" min="0" placeholder="0">
+        </div>
+        <div class="dur-group">
+          <div class="dur-label">Dias</div>
+          <input type="number" class="dur-input" id="durDia" min="0" placeholder="0">
+        </div>
+      </div>
+      <div class="dur-row2">
+        <div class="dur-group">
+          <div class="dur-label">Semanas</div>
+          <input type="number" class="dur-input" id="durSemana" min="0" placeholder="0">
+        </div>
+        <div class="dur-group">
+          <div class="dur-label">Meses</div>
+          <input type="number" class="dur-input" id="durMes" min="0" placeholder="0">
+        </div>
+      </div>
+
+      <button class="btn btn-gerar" id="btnGerar">
+        <i class="fas fa-plus-circle" style="margin-right:6px"></i>GERAR KEY ÚNICA
+      </button>
+
+      <div class="key-result" id="keyResult">
+        <div class="key-box">
+          <div class="key-text" id="keyGerada"></div>
+          <button class="copy-btn" onclick="copiarKey()"><i class="fas fa-copy"></i> Copiar</button>
+        </div>
+        <div class="key-info" id="keyExpInfo"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><i class="fas fa-chart-bar"></i> Visão Geral</div>
+      <div class="stats">
+        <div class="stat">
+          <div class="stat-num" id="statTotal">-</div>
+          <div class="stat-label">Total</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num" id="statUso">-</div>
+          <div class="stat-label">Em Uso</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num" id="statLivre">-</div>
+          <div class="stat-label">Livres</div>
+        </div>
+      </div>
+      <button class="btn btn-gerar" id="btnRecarregar" style="margin-bottom:0">
+        <i class="fas fa-sync-alt" style="margin-right:6px"></i>ATUALIZAR DADOS
+      </button>
+    </div>
+
+    <div class="card full-card">
+      <div class="card-title"><i class="fas fa-list"></i> Todas as Keys</div>
+      <input type="text" class="search-input" id="searchInput" placeholder="Pesquisar key...">
+      <div class="keys-list" id="keysList">
+        <div class="empty-state"><i class="fas fa-spinner fa-spin"></i>Carregando...</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const BIN_ID='6a1250746610dd3ae8961576';
+const API_KEY='$2a$10$9KDNHO2.I0YRqhf8gTtJh.BVctttZTm0mPjgl9vh9l7.TyUUsFz2.';
+const BIN_URL=`https://api.jsonbin.io/v3/b/${BIN_ID}`;
+let allKeys=[];
+let ultimaKeyGerada='';
+
+(function(){
+  const bg=document.getElementById('rainBg');
+  for(let i=0;i<50;i++){
+    const d=document.createElement('div');
+    d.className='drop';
+    const dur=Math.random()*0.8+0.7;
+    const delay=-(Math.random()*dur);
+    const left=Math.random()*100;
+    const w=Math.random()*1.8+0.8;
+    const h=Math.random()*45+12;
+    const op=Math.random()*0.4+0.1;
+    d.style.cssText=`left:${left}%;width:${w}px;height:${h}px;background:linear-gradient(transparent,rgba(85,170,255,${op}),transparent);animation-duration:${dur}s;animation-delay:${delay}s;`;
+    bg.appendChild(d);
+  }
+})();
+
+let toastT=null;
+function toast(msg){
+  const el=document.getElementById('toastAdmin');
+  el.textContent=msg;
+  el.classList.add('show');
+  if(toastT)clearTimeout(toastT);
+  toastT=setTimeout(()=>el.classList.remove('show'),2500);
+}
+
+async function fetchBin(){
+  const r=await fetch(BIN_URL+'/latest',{headers:{'X-Master-Key':API_KEY,'X-Bin-Meta':'false'}});
+  return await r.json();
+}
+
+async function updateBin(data){
+  await fetch(BIN_URL,{method:'PUT',headers:{'Content-Type':'application/json','X-Master-Key':API_KEY},body:JSON.stringify(data)});
+}
+
+function gerarKeyUnica(){
+  const chars='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+  const seg=()=>Array.from({length:4},()=>chars[Math.floor(Math.random()*chars.length)]).join('');
+  return `BLESSED-${seg()}-${seg()}-${seg()}`;
+}
+
+function calcExpiracao(){
+  const min=parseInt(document.getElementById('durMin').value)||0;
+  const hora=parseInt(document.getElementById('durHora').value)||0;
+  const dia=parseInt(document.getElementById('durDia').value)||0;
+  const semana=parseInt(document.getElementById('durSemana').value)||0;
+  const mes=parseInt(document.getElementById('durMes').value)||0;
+  const totalMs=(min*60+hora*3600+dia*86400+semana*604800+mes*2592000)*1000;
+  if(totalMs<=0)return null;
+  return Date.now()+totalMs;
+}
+
+function formatDuracao(exp){
+  if(!exp)return'Sem expiração';
+  const diff=exp-Date.now();
+  if(diff<=0)return'Expirada';
+  let s=Math.floor(diff/1000);
+  const d=Math.floor(s/86400); s%=86400;
+  const h=Math.floor(s/3600); s%=3600;
+  const m=Math.floor(s/60); s%=60;
+  let parts=[];
+  if(d)parts.push(`${d}d`);
+  if(h)parts.push(`${h}h`);
+  if(m)parts.push(`${m}m`);
+  if(s&&!d)parts.push(`${s}s`);
+  return parts.join(' ');
+}
+
+function formatDataExp(exp){
+  if(!exp)return'Sem expiração';
+  return new Date(exp).toLocaleString('pt-BR');
+}
+
+document.getElementById('btnGerar').addEventListener('click',async()=>{
+  const btn=document.getElementById('btnGerar');
+  btn.disabled=true;
+  btn.innerHTML='<span class="loading"></span>Gerando...';
+
+  try{
+    const data=await fetchBin();
+    let novaKey;
+    do{ novaKey=gerarKeyUnica(); }
+    while(data.keys.find(k=>k.key===novaKey));
+
+    const exp=calcExpiracao();
+    data.keys.push({key:novaKey,em_uso:false,expiracao:exp||null,criada_em:Date.now(),dispositivo:null});
+    await updateBin(data);
+
+    ultimaKeyGerada=novaKey;
+    document.getElementById('keyGerada').textContent=novaKey;
+    document.getElementById('keyExpInfo').innerHTML=`Expira em: <span>${formatDataExp(exp)}</span>`;
+    document.getElementById('keyResult').style.display='block';
+
+    ['durMin','durHora','durDia','durSemana','durMes'].forEach(id=>document.getElementById(id).value='');
+
+    toast('✅ Key gerada e salva no JSONBin!');
+    await carregarKeys();
+  }catch(e){
+    toast('❌ Erro ao gerar key. Verifique a conexão.');
+  }
+
+  btn.disabled=false;
+  btn.innerHTML='<i class="fas fa-plus-circle" style="margin-right:6px"></i>GERAR KEY ÚNICA';
+});
+
+function copiarKey(){
+  navigator.clipboard.writeText(ultimaKeyGerada).then(()=>toast('📋 Key copiada!')).catch(()=>{
+    const el=document.createElement('textarea');
+    el.value=ultimaKeyGerada;
+    document.body.appendChild(el);
+    el.select();
+    document.execCommand('copy');
+    document.body.removeChild(el);
+    toast('📋 Key copiada!');
+  });
+}
+
+async function carregarKeys(){
+  try{
+    const data=await fetchBin();
+    let mudou=false;
+    data.keys.forEach(k=>{
+      if(k.expiracao && Date.now()>k.expiracao && k.em_uso){
+        k.em_uso=false; mudou=true;
+      }
+    });
+    if(mudou)await updateBin(data);
+    allKeys=data.keys;
+    renderKeys(allKeys);
+    atualizarStats();
+  }catch(e){
+    document.getElementById('keysList').innerHTML='<div class="empty-state"><i class="fas fa-exclamation-triangle"></i>Erro ao carregar keys</div>';
+  }
+}
+
+function atualizarStats(){
+  const total=allKeys.length;
+  const uso=allKeys.filter(k=>k.em_uso).length;
+  const livre=allKeys.filter(k=>!k.em_uso && !(k.expiracao&&Date.now()>k.expiracao)).length;
+  document.getElementById('statTotal').textContent=total;
+  document.getElementById('statUso').textContent=uso;
+  document.getElementById('statLivre').textContent=livre;
+}
+
+function renderKeys(lista){
+  const el=document.getElementById('keysList');
+  if(!lista.length){el.innerHTML='<div class="empty-state"><i class="fas fa-key"></i>Nenhuma key encontrada</div>';return;}
+
+  el.innerHTML=lista.map((k,i)=>{
+    const expirada=k.expiracao&&Date.now()>k.expiracao;
+    const statusClass=expirada?'status-expirada':k.em_uso?'status-uso':'status-livre';
+    const statusTxt=expirada?'Expirada':k.em_uso?'Em Uso':'Livre';
+    const itemClass=expirada?'expirada':k.em_uso?'em-uso':'';
+    const timer=k.expiracao?`<div class="key-timer ${k.expiracao-Date.now()<3600000?'urgente':''}"><i class="fas fa-clock"></i>${formatDuracao(k.expiracao)}</div>`:'';
+    const idxReal=allKeys.findIndex(x=>x.key===k.key);
+    return `<div class="key-item ${itemClass}">
+      <div style="flex:1;min-width:0">
+        <div class="key-item-text">${k.key}</div>
+        ${timer}
+      </div>
+      <div class="key-item-status ${statusClass}">${statusTxt}</div>
+      <div class="key-actions">
+        ${k.em_uso?`<button class="act-btn danger" onclick="desativarKey(${idxReal})">Desativar</button>`:`<button class="act-btn success" onclick="ativarKey(${idxReal})">Ativar</button>`}
+        <button class="act-btn" onclick="copiarKeyItem('${k.key}')"><i class="fas fa-copy"></i></button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+document.getElementById('searchInput').addEventListener('input',function(){
+  const q=this.value.trim().toUpperCase();
+  renderKeys(q?allKeys.filter(k=>k.key.includes(q)):allKeys);
+});
+
+async function desativarKey(idx){
+  try{
+    const data=await fetchBin();
+    data.keys[idx].em_uso=false;
+    data.keys[idx].dispositivo=null;
+    await updateBin(data);
+    toast('🔴 Key desativada');
+    await carregarKeys();
+  }catch(e){toast('❌ Erro ao desativar key');}
+}
+
+async function ativarKey(idx){
+  try{
+    const data=await fetchBin();
+    data.keys[idx].em_uso=true;
+    await updateBin(data);
+    toast('🟢 Key ativada');
+    await carregarKeys();
+  }catch(e){toast('❌ Erro ao ativar key');}
+}
+
+function copiarKeyItem(key){
+  navigator.clipboard.writeText(key).then(()=>toast('📋 Key copiada!')).catch(()=>{
+    const el=document.createElement('textarea');
+    el.value=key;document.body.appendChild(el);el.select();document.execCommand('copy');document.body.removeChild(el);
+    toast('📋 Key copiada!');
+  });
+}
+
+document.getElementById('btnRecarregar').addEventListener('click',async()=>{
+  const btn=document.getElementById('btnRecarregar');
+  btn.innerHTML='<span class="loading"></span>Atualizando...';
+  btn.disabled=true;
+  await carregarKeys();
+  btn.innerHTML='<i class="fas fa-sync-alt" style="margin-right:6px"></i>ATUALIZAR DADOS';
+  btn.disabled=false;
+  toast('✅ Dados atualizados!');
+});
+
+carregarKeys();
+setInterval(()=>{
+  renderKeys(document.getElementById('searchInput').value.trim()?allKeys.filter(k=>k.key.includes(document.getElementById('searchInput').value.trim().toUpperCase())):allKeys);
+  atualizarStats();
+},30000);
+</script>
+</body>
+</html>
